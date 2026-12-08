@@ -4,17 +4,17 @@ import fs from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
 
-const caPath = process.env.DB_SSL_CA_PATH;
+// const caPath = process.env.DB_SSL_CA_PATH;
 
-if (!caPath) {
-  throw new Error("DB_SSL_CA_PATH belum diatur");
-}
+// if (!caPath) {
+//   throw new Error("DB_SSL_CA_PATH belum diatur");
+// }
 
-const resolvedCaPath = path.resolve(process.cwd(), caPath);
+// const resolvedCaPath = path.resolve(process.cwd(), caPath);
 
-if (!fs.existsSync(resolvedCaPath)) {
-  throw new Error("File CA Certificate tidak ditemukan");
-}
+// if (!fs.existsSync(resolvedCaPath)) {
+//   throw new Error("File CA Certificate tidak ditemukan");
+// }
 
 
 const pool = mysql.createPool({
@@ -24,10 +24,10 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
 
-  ssl: {
-    ca: fs.readFileSync(resolvedCaPath, "utf8"),
-    rejectUnauthorized: true,
+   ssl: {
+    rejectUnauthorized: false,
   },
+
 
   waitForConnections: true,
   connectionLimit: 10,
