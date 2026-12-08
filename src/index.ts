@@ -106,9 +106,7 @@ app.use((req, res) => {
 async function startServer() {
   try {
     const connection = await pool.getConnection();
-
     console.log("MySQL connected successfully!");
-
     connection.release();
 
     app.listen(PORT, () => {
@@ -120,4 +118,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
