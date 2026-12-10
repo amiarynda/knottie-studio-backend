@@ -6,6 +6,7 @@ import pool from "./config/db";
 import authRoutes from "./routes/auth.route";
 import multer from "multer";
 import cors from "cors";
+import yarnRoute from "./routes/yarn.route";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -58,6 +59,8 @@ app.use("/api/auth", authRoutes);
 // Routes produk
 app.use("/api/products", productRoutes);
 
+app.use("/api/yarns", yarnRoute);
+
 app.use("/api/orders", orderRoutes);
 
 // Error handler khusus Multer & error aplikasi (wajib 4 parameter: err, req, res, next)
@@ -109,9 +112,9 @@ async function startServer() {
     console.log("MySQL connected successfully!");
     connection.release();
 
-    app.listen(PORT, () => {
-      console.log(`Knottie API running on port ${PORT}`);
-    });
+    app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Knottie API running on http://0.0.0.0:${PORT}`);
+});
   } catch (error) {
     console.error("Failed to connect to MySQL:", error);
     process.exit(1);

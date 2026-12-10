@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { RowDataPacket, ResultSetHeader } from "mysql2";
 import { z } from "zod";
-import pool from "../../config/db";
+import pool from "../config/db";
 
 const productSchema = z.object({
   product_name: z.string().trim().min(2).max(150),

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { RowDataPacket, ResultSetHeader } from "mysql2";
 import { z } from "zod";
-import pool from "../../config/db";
+import pool from "../config/db";
 
 const createOrderSchema = z.object({
   product_id: z.coerce.number().int().positive(),
@@ -47,6 +47,7 @@ interface OrderDetailRow extends RowDataPacket {
   total_price: number | string;
   custom_notes: string | null;
   payment_proof_url: string | null;
+  final_proof_url: string | null;
   status: string;
   admin_note: string | null;
   created_at: Date;
@@ -69,6 +70,7 @@ const getOrderById = async (id: number) => {
       o.total_price,
       o.custom_notes,
       o.payment_proof_url,
+      o.final_proof_url,
       o.status,
       o.admin_note,
       o.created_at,
@@ -80,7 +82,7 @@ const getOrderById = async (id: number) => {
     JOIN users u ON o.user_id = u.id
     WHERE o.id = ?`,
     [id]
-);
+  );
 
   return rows[0];
 };
@@ -101,6 +103,7 @@ export const getAllOrders = async (req: Request, res: Response) => {
         o.total_price,
         o.custom_notes,
         o.payment_proof_url,
+        o.final_proof_url,
         o.status,
         o.admin_note,
         o.created_at,
@@ -525,7 +528,7 @@ export const uploadPaymentProof = async (
       `UPDATE orders
        SET payment_proof_url = ?
        WHERE id = ?`,
-      [req.file.path, parsedId.data]
+      [String(req.file.path || "").slice(0, 255), parsedId.data]
     );
 
     const updatedOrder = await getOrderById(parsedId.data);
@@ -541,6 +544,67 @@ export const uploadPaymentProof = async (
     return res.status(500).json({
       success: false,
       message: "Terjadi kesalahan saat mengunggah bukti pembayaran"
+    });
+  }
+};
+
+export const uploadFinalPaymentProof = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "File bukti pelunasan wajib diunggah"
+      });
+    }
+
+    const parsedId = orderIdSchema.safeParse(req.params.id);
+
+    if (!parsedId.success) {
+      return res.status(400).json({
+        success: false,
+        message: "ID pesanan tidak valid"
+      });
+    }
+
+    const existingOrder = await getOrderById(parsedId.data);
+
+    if (!existingOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Pesanan tidak ditemukan"
+      });
+    }
+
+    if (existingOrder.status === "Dibatalkan") {
+      return res.status(409).json({
+        success: false,
+        message: "Bukti pelunasan tidak dapat diunggah untuk pesanan yang dibatalkan"
+      });
+    }
+
+    await pool.execute(
+      `UPDATE orders
+       SET final_proof_url = ?
+       WHERE id = ?`,
+      [String(req.file.path || "").slice(0, 255), parsedId.data]
+    );
+
+    const updatedOrder = await getOrderById(parsedId.data);
+
+    return res.status(200).json({
+      success: true,
+      message: "Bukti pelunasan berhasil diunggah",
+      data: updatedOrder
+    });
+  } catch (error) {
+    console.error("Upload final payment proof error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Terjadi kesalahan saat mengunggah bukti pelunasan"
     });
   }
 };

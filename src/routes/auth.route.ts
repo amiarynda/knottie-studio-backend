@@ -4,7 +4,7 @@ import {
   register,
   login,
   getMe,
-} from "../controllers/auth/auth.controller";
+} from "../controllers/auth.controller";
 
 import { authenticateToken } from "../middleware/auth.middleware";
 

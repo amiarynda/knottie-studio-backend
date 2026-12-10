@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import {
   getAllOrders,
@@ -7,10 +6,13 @@ import {
   updateOrderStatus,
   cancelOrder,
   checkOrderOwner,
-  uploadPaymentProof
-} from "../controllers/order/order.controller";
+  uploadPaymentProof,
+  uploadFinalPaymentProof
+} from "../controllers/order.controller";
 import { authenticateToken, authorizeRole } from "../middleware/auth.middleware";
 import uploadPaymentProofMiddleware from "../middleware/paymentproof.middleware";
+import upload from "../middleware/upload.middleware";
+import { addOrderProgress, getOrderProgress } from "../controllers/progress.controller";
 
 const router = Router();
 
@@ -18,6 +20,15 @@ router.get(
   "/",
   authenticateToken,
   getAllOrders
+);
+
+router.get("/:id/progress", authenticateToken, getOrderProgress);
+router.post(
+  "/:id/progress",
+  authenticateToken,
+  authorizeRole("admin"),
+  upload.single("image"),
+  addOrderProgress
 );
 
 router.get(
@@ -53,6 +64,15 @@ router.put(
   checkOrderOwner,
   uploadPaymentProofMiddleware.single("payment_proof"),
   uploadPaymentProof
+);
+
+router.put(
+  "/:id/final-payment-proof",
+  authenticateToken,
+  authorizeRole("customer"),
+  checkOrderOwner,
+  uploadPaymentProofMiddleware.single("final_proof"),
+  uploadFinalPaymentProof
 );
 
 export default router;

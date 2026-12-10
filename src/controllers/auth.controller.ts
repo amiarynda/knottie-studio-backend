@@ -3,9 +3,9 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { RowDataPacket, ResultSetHeader } from "mysql2";
 
-import pool from "../../config/db";
-import { generateToken } from "../../utils/jwt";
-import type { AuthUser } from "../../types/auth";
+import pool from "../config/db";
+import { generateToken } from "../utils/jwt";
+import type { AuthUser } from "../types/auth";
 
 // Validasi data register
 const registerSchema = z.object({

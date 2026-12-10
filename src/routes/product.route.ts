@@ -6,7 +6,7 @@ import {
   createProduct,
   updateProduct,
   deleteProduct
-} from "../controllers/product/product.controller";
+} from "../controllers/product.controller";
 import {
   authenticateToken,
   authorizeRole
